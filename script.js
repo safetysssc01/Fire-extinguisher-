@@ -13,6 +13,7 @@ let currentViewTankId = null;
 let _isSavingAdd = false;
 let _isSavingEdit = false;
 let _addImageBase64 = '';
+let _editImageBase64 = ''; // ⭐ สำหรับเก็บ Base64 รูปที่จะแก้ไข
 
 // ==================== MAPPINGS ====================
 const agentMapping = { "CO2": "B C", "BF 2000": "A B C", "HALOTRION": "A B C", "FORM": "A B" };
@@ -94,17 +95,6 @@ function extractDriveFileId(url) {
     
     if (/^[a-zA-Z0-9_-]{25,50}$/.test(str)) return str;
     return '';
-}
-
-function convertToDirectImageUrl(url) {
-    if (!url) return '';
-    const str = String(url).trim();
-    if (!str) return '';
-    
-    const fileId = extractDriveFileId(str);
-    if (!fileId) return str;
-    
-    return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
 }
 
 // ==================== FULLSCREEN IMAGE ====================
@@ -670,6 +660,63 @@ function removeAddImage(event) {
     if (fileInput) fileInput.value = '';
 }
 
+// ==================== IMAGE UPLOAD (EDIT) ⭐ เพิ่มใหม่ ====================
+function handleEditImageSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    if (file.size > MAX_IMAGE_SIZE) {
+        alert(`❌ ไฟล์ใหญ่เกินไป (${(file.size / 1024 / 1024).toFixed(2)} MB)\nกรุณาเลือกไฟล์ไม่เกิน 10 MB`);
+        event.target.value = '';
+        return;
+    }
+    
+    if (!file.type.startsWith('image/')) {
+        alert('❌ กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG, WEBP)');
+        event.target.value = '';
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        _editImageBase64 = e.target.result;
+        showEditImagePreview(_editImageBase64);
+    };
+    reader.onerror = () => alert('❌ ไม่สามารถอ่านไฟล์ได้');
+    reader.readAsDataURL(file);
+}
+
+function showEditImagePreview(base64) {
+    const box = document.getElementById('editImagePreview');
+    if (!box) return;
+    
+    box.classList.add('has-image');
+    box.innerHTML = `
+        <button type="button" class="remove-img-btn" onclick="removeEditImage(event)" title="ลบรูป">
+            <i class="fas fa-times"></i>
+        </button>
+        <img src="${base64}" alt="Preview">
+    `;
+}
+
+function removeEditImage(event) {
+    if (event) event.stopPropagation();
+    _editImageBase64 = '';
+    
+    const box = document.getElementById('editImagePreview');
+    if (box) {
+        box.classList.remove('has-image');
+        box.innerHTML = `
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span>คลิกเพื่อเปลี่ยนรูป</span>
+            <small>เว้นว่างไว้หากใช้รูปเดิม</small>
+        `;
+    }
+    
+    const fileInput = document.getElementById('editImageFile');
+    if (fileInput) fileInput.value = '';
+}
+
 // ==================== MODAL: ADD ====================
 const addModal = document.getElementById('addModal');
 
@@ -779,6 +826,10 @@ async function openEditModal(id) {
     const ext = extinguishers.find(e => e.ID === id);
     if (!ext) return;
     
+    // ⭐ Reset รูปภาพแก้ไขทุกครั้งที่เปิด Modal
+    _editImageBase64 = '';
+    removeEditImage();
+
     document.getElementById('editId').value = ext.ID;
     document.getElementById('editSeq').value = ext.ลำดับ || '';
     document.getElementById('editImage').value = ext.รูปภาพ || '';
@@ -938,7 +989,9 @@ document.getElementById('editForm')?.addEventListener('submit', async (e) => {
         หมายเลขวันที่ถัง: document.getElementById('editTankNumber').value,
         วันที่ทดสอบล่าสุด: document.getElementById('editLastTestDate').value,
         หมายเลขทดสอบ: document.getElementById('editTestNumber').value,
-        สถานะ: document.getElementById('editStatus').value
+        สถานะ: document.getElementById('editStatus').value,
+        imageBase64: _editImageBase64 || '', // ⭐ ส่ง Base64 รูปใหม่ (ถ้ามี)
+        imageFileName: _editImageBase64 ? `tank_${formattedId}_${Date.now()}.jpg` : '' // ⭐ ตั้งชื่อไฟล์ใหม่
     };
     
     _isSavingEdit = true;
@@ -954,11 +1007,11 @@ document.getElementById('editForm')?.addEventListener('submit', async (e) => {
         
         if (result?.success) {
             editModal.classList.remove('active');
+            _editImageBase64 = ''; // Reset รูปหลังบันทึกเสร็จ
             await loadData();
             
             // ⭐ ถ้าตอนกดแก้ไขมาจากหน้า View ให้อัปเดตข้อมูลหน้า View ด้วย
             if (currentViewTankId === formattedId) {
-                // โหลดข้อมูล View ใหม่เพื่อให้แสดงข้อมูลที่อัปเดตแล้ว
                 setTimeout(() => viewTank(formattedId), 300);
             }
 
@@ -1005,10 +1058,17 @@ document.getElementById('addImageFile')?.addEventListener('change', handleAddIma
 
 document.getElementById('closeEditModalBtn')?.addEventListener('click', () => {
     editModal.classList.remove('active');
+    _editImageBase64 = ''; // Reset รูปเมื่อกดยกเลิก
 });
 editModal?.addEventListener('click', (e) => {
-    if (e.target === editModal) editModal.classList.remove('active');
+    if (e.target === editModal) {
+        editModal.classList.remove('active');
+        _editImageBase64 = ''; // Reset รูปเมื่อคลิกพื้นหลัง
+    }
 });
+
+// ⭐ Event Listener สำหรับช่องอัปโหลดรูปในหน้า Edit
+document.getElementById('editImageFile')?.addEventListener('change', handleEditImageSelect);
 
 document.getElementById('refreshDashboardBtn')?.addEventListener('click', () => loadData());
 document.getElementById('searchInput')?.addEventListener('input', e => { searchTerm = e.target.value; renderTable(); });
@@ -1022,11 +1082,10 @@ document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
     renderTable();
 });
 
-// ⭐ จุดที่แก้ไข: ปุ่มแก้ไขในหน้า View
+// ⭐ ปุ่มแก้ไขในหน้า View
 document.getElementById('vtEditBtn')?.addEventListener('click', () => {
     if (currentViewTankId) {
-        // ❌ ลบ closeViewTank(); ออก
-        // ⭐ เรียกเปิด Modal แก้ไขทับลงไปเลย (ทั้ง PC และมือถือ)
+        // เรียกเปิด Modal แก้ไขทับลงไปเลย (ทั้ง PC และมือถือ)
         openEditModal(currentViewTankId);
     }
 });
