@@ -79,7 +79,6 @@ function extractDriveFileId(url) {
     if (!url) return '';
     const str = String(url).trim();
     
-    // รูปแบบต่างๆ ที่เป็นไปได้
     const patterns = [
         /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
         /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/,
@@ -94,23 +93,18 @@ function extractDriveFileId(url) {
         if (m && m[1]) return m[1];
     }
     
-    // ถ้าเป็น fileId ล้วนๆ
     if (/^[a-zA-Z0-9_-]{25,50}$/.test(str)) return str;
-    
     return '';
 }
 
-// ⭐ แปลง URL → thumbnail URL ที่ใช้งานได้
 function convertToDirectImageUrl(url) {
     if (!url) return '';
     const str = String(url).trim();
     if (!str) return '';
     
-    // ถ้าไม่ใช่ Google Drive → คืนค่าเดิม
     const fileId = extractDriveFileId(str);
     if (!fileId) return str;
     
-    // ⭐ ใช้ thumbnail API (ขนาด 1000px) — ทำงานได้แน่นอน
     return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
 }
 
@@ -194,7 +188,6 @@ async function loadData() {
         
         const { stats, typeChart, statusChart, table } = result;
         
-        // ⭐ Render Stats
         const safeSet = (id, value) => {
             const el = document.getElementById(id);
             if (el) el.innerText = value;
@@ -206,13 +199,8 @@ async function loadData() {
         safeSet('expiredCount', stats.expired);
         safeSet('warningCount', stats.warning);
         
-        // ⭐ เก็บ table
         extinguishers = table || [];
-        
-        // ⭐ Render Charts
         renderCharts(typeChart, statusChart);
-        
-        // ⭐ Render Table
         renderTable();
         
     } catch(e) {
@@ -293,6 +281,7 @@ function renderCharts(typeChart, statusChart) {
     }
 }
 
+// ⭐ แก้ไขส่วน renderTable() ให้ ID เป็นลิงก์กดได้
 function renderTable() {
     const filtered = extinguishers.filter(e => {
         let ok = true;
@@ -310,7 +299,6 @@ function renderTable() {
     }
     
     tbody.innerHTML = filtered.map(e => {
-        // ⭐ ใช้ _expire ที่ backend ส่งมา
         const expireInfo = e._expire || { hasYear: false };
         let expireBadge = '';
         if (expireInfo.hasYear) {
@@ -325,7 +313,15 @@ function renderTable() {
         
         return `
         <tr>
-            <td><strong>${escapeHtml(e.ID || '')}</strong> ${expireBadge}</td>
+            <td>
+                <!-- ⭐ เปลี่ยน ID ให้เป็นลิงก์ที่กดดูได้ -->
+                <a href="javascript:void(0)" 
+                   onclick="viewTank('${escapeHtml(e.ID)}')" 
+                   style="color: #1e40af; font-weight: 700; text-decoration: none; cursor: pointer;">
+                   ${escapeHtml(e.ID || '')}
+                </a>
+                ${expireBadge}
+            </td>
             <td>${escapeHtml(e.โรงงาน || '')}</td>
             <td>${escapeHtml(e.โซน || '')}</td>
             <td>${escapeHtml(e['จุดติดตั้งถังดับเพลิง'] || '')}</td>
@@ -333,7 +329,7 @@ function renderTable() {
             <td>${escapeHtml(e['ขนาด(ปอนด์)'] || '')}</td>
             <td><span class="badge-status" style="background:${statusColor}">${escapeHtml(e.สถานะ || 'ใช้งาน')}</span></td>
             <td>
-                <button class="action-icon viewBtn" data-id="${escapeHtml(e.ID)}" title="ดูรายละเอียด"><i class="fas fa-eye"></i></button>
+                <!-- ⭐ ลบปุ่ม View (รูปตา) ออก เหลือไว้แค่ปุ่ม Edit (รูปกบ) -->
                 <button class="action-icon updateBtn" data-id="${escapeHtml(e.ID)}" title="อัพเดท"><i class="fas fa-sync-alt"></i></button>
             </td>
         </tr>
@@ -342,9 +338,7 @@ function renderTable() {
     
     document.getElementById('recordCount').innerText = filtered.length + ' รายการ';
     
-    document.querySelectorAll('.viewBtn').forEach(btn =>
-        btn.addEventListener('click', () => viewTank(btn.dataset.id))
-    );
+    // ⭐ ไม่ต้องผูก Event ให้ viewBtn แล้ว เพราะใช้ onclick ในแท็ก <a> แทน
     document.querySelectorAll('.updateBtn').forEach(btn =>
         btn.addEventListener('click', () => openEditModal(btn.dataset.id))
     );
@@ -356,7 +350,7 @@ async function viewTank(id) {
     const ext = extinguishers.find(e => formatTankIdToFourDigits(e.ID) === formatted);
     if (!ext) { alert('❌ ไม่พบข้อมูลถัง'); return; }
     
-    currentViewTankId = ext.ID;
+    currentViewTankId = ext.ID; // ⭐ บันทึก ID ไว้สำหรับปุ่มแก้ไข
     showViewTankPane();
     resetViewTankFields();
     
@@ -369,7 +363,6 @@ async function viewTank(id) {
     document.getElementById('vtLocation').textContent = ext['จุดติดตั้งถังดับเพลิง'] || '-';
     document.getElementById('vtFactory').textContent = ext.โรงงาน || '-';
     
-    // ⭐ ใช้ _expire จาก backend
     const expireInfo = ext._expire || { hasYear: false };
     const expireEl = document.getElementById('vtExpireDate');
     if (expireInfo.hasYear) {
@@ -389,12 +382,11 @@ async function viewTank(id) {
         expireEl.style.cssText = '';
     }
     
-        const photoEl = document.getElementById('vtPhoto');
+    const photoEl = document.getElementById('vtPhoto');
     const rawUrl = ext.รูปภาพ || '';
     const fileId = extractDriveFileId(rawUrl);
     
     if (fileId) {
-        // ⭐ ลอง URL หลายแบบ (fallback chain)
         const urlCandidates = [
             `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`,
             `https://lh3.googleusercontent.com/d/${fileId}=w1000`,
@@ -410,7 +402,6 @@ async function viewTank(id) {
         let attemptIdx = 0;
         const tryLoad = () => {
             if (attemptIdx >= urlCandidates.length) {
-                // ❌ ล้มเหลวทุก URL
                 photoEl.innerHTML = `
                     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;color:#dc2626;padding:8px;text-align:center;font-size:0.7rem;">
                         <i class="fas fa-exclamation-triangle" style="font-size:1.8rem;margin-bottom:4px;"></i>
@@ -436,7 +427,6 @@ async function viewTank(id) {
         tryLoad();
         
     } else if (rawUrl) {
-        // มี URL แต่ไม่ใช่ Google Drive → ใช้ URL ตรงๆ
         const img = new Image();
         img.onload = () => {
             photoEl.innerHTML = `<img src="${escapeHtml(rawUrl)}" alt="Tank" onclick="openImageFullscreen()">`;
@@ -451,7 +441,6 @@ async function viewTank(id) {
         };
         img.src = rawUrl;
     } else {
-        // ไม่มีรูปเลย
         photoEl.innerHTML = '<i class="fas fa-user-tie"></i>';
     }
     
@@ -705,7 +694,6 @@ function updateAddExpireDate() {
     const el = document.getElementById('addExpireDate');
     if (!el) return;
     
-    // ⭐ ใช้ helper local (ในฟอร์ม Add ใช้ได้)
     const year = extractYearLocal(tankNumber);
     if (year) {
         const expireYear = year + 15;
@@ -720,7 +708,6 @@ function updateAddExpireDate() {
     }
 }
 
-// ⭐ Helper สำหรับฟอร์ม Add เท่านั้น
 function extractYearLocal(tankNumber) {
     if (!tankNumber) return null;
     const str = String(tankNumber).trim();
@@ -806,7 +793,6 @@ async function openEditModal(id) {
     document.getElementById('editStandard').value = ext.เกณฑ์มาตรฐาน || '';
     document.getElementById('editTankNumber').value = ext.หมายเลขวันที่ถัง || '';
     
-    // ⭐ ใช้ _expire จาก backend
     const expireInfo = ext._expire || { hasYear: false };
     const expireEl = document.getElementById('editExpireDate');
     if (expireInfo.hasYear) {
@@ -913,7 +899,6 @@ document.getElementById('addForm')?.addEventListener('submit', async (e) => {
             
             alert(`✅ ลงทะเบียนสำเร็จ!\nรหัส: ${result.newId}`);
             
-            // ⭐ โหลดใหม่ (backend clearCache แล้ว)
             await loadData();
         } else {
             alert('❌ ' + (result?.error || 'บันทึกไม่สำเร็จ'));
@@ -1036,6 +1021,7 @@ document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
     renderTable();
 });
 
+// ⭐ ปุ่มแก้ไขในหน้า View (ดึง currentViewTankId ไปเปิด Modal Edit)
 document.getElementById('vtEditBtn')?.addEventListener('click', () => {
     if (currentViewTankId) {
         closeViewTank();
