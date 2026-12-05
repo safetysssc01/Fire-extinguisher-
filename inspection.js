@@ -152,7 +152,6 @@ function showDashboard() {
 function showForm(tankId) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
     document.getElementById('formView').classList.add('active-view');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     
     resetForm();
     
@@ -160,9 +159,14 @@ function showForm(tankId) {
         const input = document.getElementById('tankIdInput');
         if (input) {
             input.value = formatTankId(tankId);
-            onTankIdChange();
+            onTankIdChange(); // (ถ้าฟังก์ชันนี้สั่ง focus มันจะเลื่อนจอลง)
         }
     }
+
+    // ⭐ ใส่ตรงนี้เป็นบรรทัดสุดท้าย เพื่อบังคับให้กลับไปบนสุดชัวร์ๆ หลังโหลดข้อมูลเสร็จ
+    setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 50); 
 }
 
 // ==================== DASHBOARD ====================
