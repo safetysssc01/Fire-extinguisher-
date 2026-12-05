@@ -446,54 +446,8 @@
     <img id="fullscreenImg" src="" alt="Tank">
 </div>
 
-<!-- สคริปต์หลักของโปรเจกต์ -->
+<!-- ⭐ สคริปต์หลักของโปรเจกต์ ( script.js ) -->
 <script src="script.js"></script>
-
-<!-- ⭐ สคริปต์จำลองสำหรับการวาดตาราง (เพื่อให้คุณเห็นว่าต้องแก้ตรงไหนใน script.js) -->
-<script>
-    // ---------------------------------------------------------
-    // ⚠️ หมายเหตุ: โค้ดนี้เป็นเพียงตัวอย่างเพื่อให้เห็นภาพ 
-    // ในโปรเจกต์จริง ฟังก์ชันนี้จะอยู่ในไฟล์ script.js ของคุณ
-    // ---------------------------------------------------------
-    function demoRenderTable(data) {
-        const tbody = document.getElementById('tableBody');
-        tbody.innerHTML = '';
-        
-        data.forEach(item => {
-            const tr = document.createElement('tr');
-            
-            // ⭐ จุดสำคัญ: เปลี่ยน ID ให้เป็นลิงก์ที่กดได้
-            // - เมื่อคลิก จะเรียกใช้ฟังก์ชัน viewTank('ID_นั้นๆ')
-            // - สไตล์จะทำให้เป็นสีน้ำเงิน มีเส้นใต้
-            tr.innerHTML = `
-                <td>
-                    <a href="javascript:void(0)" 
-                       onclick="viewTank('${item.id}')" 
-                       style="color: #1e40af; font-weight: bold; text-decoration: underline; cursor: pointer;">
-                       ${item.id}
-                    </a>
-                </td>
-                <td>${item.factory}</td>
-                <td>${item.zone}</td>
-                <td>${item.location}</td>
-                <td>${item.type}</td>
-                <td>${item.size}</td>
-                <td>${item.status}</td>
-                <td>
-                    <!-- ซ่อนปุ่มแก้ไขในคอลัมน์สุดท้าย (เพราะเราจะใช้การกด ID แทน) -->
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    // ฟังก์ชันจำลองการกดดูข้อมูล (ในโปรเจกต์จริงต้องมีฟังก์ชันนี้ใน script.js)
-    function viewTank(id) {
-        alert('คุณกำลังเปิดดูข้อมูลถัง ID: ' + id);
-        // ในโปรเจกต์จริง โค้ดจะเป็นการเปลี่ยนหน้าไปที่ #viewTankPane
-        // และดึงข้อมูลจาก id มาแสดง
-    }
-</script>
 
 </body>
 </html>
