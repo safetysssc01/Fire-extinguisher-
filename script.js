@@ -74,7 +74,6 @@ function formatDateShort(dateStr) {
     return str;
 }
 
-// ⭐ ตัวช่วยดึง fileId จาก Google Drive URL ทุกรูปแบบ
 function extractDriveFileId(url) {
     if (!url) return '';
     const str = String(url).trim();
@@ -281,7 +280,6 @@ function renderCharts(typeChart, statusChart) {
     }
 }
 
-// ⭐ แก้ไขส่วน renderTable() ให้ ID เป็นลิงก์กดได้
 function renderTable() {
     const filtered = extinguishers.filter(e => {
         let ok = true;
@@ -314,7 +312,6 @@ function renderTable() {
         return `
         <tr>
             <td>
-                <!-- ⭐ เปลี่ยน ID ให้เป็นลิงก์ที่กดดูได้ -->
                 <a href="javascript:void(0)" 
                    onclick="viewTank('${escapeHtml(e.ID)}')" 
                    style="color: #1e40af; font-weight: 700; text-decoration: none; cursor: pointer;">
@@ -329,7 +326,6 @@ function renderTable() {
             <td>${escapeHtml(e['ขนาด(ปอนด์)'] || '')}</td>
             <td><span class="badge-status" style="background:${statusColor}">${escapeHtml(e.สถานะ || 'ใช้งาน')}</span></td>
             <td>
-                <!-- ⭐ ลบปุ่ม View (รูปตา) ออก เหลือไว้แค่ปุ่ม Edit (รูปกบ) -->
                 <button class="action-icon updateBtn" data-id="${escapeHtml(e.ID)}" title="อัพเดท"><i class="fas fa-sync-alt"></i></button>
             </td>
         </tr>
@@ -338,7 +334,6 @@ function renderTable() {
     
     document.getElementById('recordCount').innerText = filtered.length + ' รายการ';
     
-    // ⭐ ไม่ต้องผูก Event ให้ viewBtn แล้ว เพราะใช้ onclick ในแท็ก <a> แทน
     document.querySelectorAll('.updateBtn').forEach(btn =>
         btn.addEventListener('click', () => openEditModal(btn.dataset.id))
     );
@@ -350,7 +345,7 @@ async function viewTank(id) {
     const ext = extinguishers.find(e => formatTankIdToFourDigits(e.ID) === formatted);
     if (!ext) { alert('❌ ไม่พบข้อมูลถัง'); return; }
     
-    currentViewTankId = ext.ID; // ⭐ บันทึก ID ไว้สำหรับปุ่มแก้ไข
+    currentViewTankId = ext.ID; 
     showViewTankPane();
     resetViewTankFields();
     
@@ -961,6 +956,12 @@ document.getElementById('editForm')?.addEventListener('submit', async (e) => {
             editModal.classList.remove('active');
             await loadData();
             
+            // ⭐ ถ้าตอนกดแก้ไขมาจากหน้า View ให้อัปเดตข้อมูลหน้า View ด้วย
+            if (currentViewTankId === formattedId) {
+                // โหลดข้อมูล View ใหม่เพื่อให้แสดงข้อมูลที่อัปเดตแล้ว
+                setTimeout(() => viewTank(formattedId), 300);
+            }
+
             if (result.testingChanged && result.testing?.success) {
                 alert(
                     `✅ อัพเดทสำเร็จ! (รหัส: ${formattedId})\n\n` +
@@ -1021,11 +1022,12 @@ document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
     renderTable();
 });
 
-// ⭐ ปุ่มแก้ไขในหน้า View (ดึง currentViewTankId ไปเปิด Modal Edit)
+// ⭐ จุดที่แก้ไข: ปุ่มแก้ไขในหน้า View
 document.getElementById('vtEditBtn')?.addEventListener('click', () => {
     if (currentViewTankId) {
-        closeViewTank();
-        setTimeout(() => openEditModal(currentViewTankId), 100);
+        // ❌ ลบ closeViewTank(); ออก
+        // ⭐ เรียกเปิด Modal แก้ไขทับลงไปเลย (ทั้ง PC และมือถือ)
+        openEditModal(currentViewTankId);
     }
 });
 
