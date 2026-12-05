@@ -426,6 +426,21 @@
                         <option value="ทิ้งทำลาย">ทิ้งทำลาย</option>
                     </select>
                 </div>
+
+                <!-- ⭐ เพิ่มช่องอัปโหลดรูปภาพตรงนี้ (กว้างเต็ม 2 คอลัมน์) -->
+                <div class="form-field" style="grid-column: span 2;">
+                    <label>📸 รูปภาพถัง (อัปเดตตำแหน่งล่าสุด)</label>
+                    <input type="file" id="editImageFile" accept="image/*" style="display:none;">
+                    
+                    <div id="editImagePreview" class="image-upload-box" onclick="document.getElementById('editImageFile').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>คลิกเพื่อเปลี่ยนรูป</span>
+                        <small>เว้นว่างไว้หากใช้รูปเดิม</small>
+                    </div>
+                    
+                    <!-- Hidden field สำหรับเก็บ Base64 รูปใหม่ -->
+                    <input type="hidden" id="editNewImageBase64" value="">
+                </div>
             </div>
 
             <div class="modal-buttons">
