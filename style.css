@@ -282,7 +282,14 @@ tr:hover td { background: #f8fafc; }
     display: flex; align-items: center; gap: 10px;
 }
 
-.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 20px 0; }
+/* ⭐ ฟอร์มแบบ 2 คอลัมน์ (แก้ไขแล้ว) */
+.form-row { 
+    display: grid !important; 
+    grid-template-columns: repeat(2, 1fr) !important; 
+    gap: 16px !important; 
+    margin: 20px 0 !important; 
+}
+
 .form-field { display: flex; flex-direction: column; gap: 6px; }
 .form-field label { font-size: 0.75rem; font-weight: 600; color: #475569; }
 
@@ -317,7 +324,14 @@ tr:hover td { background: #f8fafc; }
     display: flex; align-items: center; gap: 8px;
 }
 .form-section-title.editable { background: #fef3c7; border-left-color: #f59e0b; color: #92400e; }
-.editable-row { background: #fffbeb; padding: 16px; border-radius: 16px; border: 1px dashed #fcd34d; }
+
+/* ⭐ แก้ไข .editable-row ให้เป็น 2 คอลัมน์ */
+.editable-row { 
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+    background: #fffbeb; padding: 16px; border-radius: 16px; border: 1px dashed #fcd34d; 
+}
 .editable-row .form-field label { color: #92400e; }
 .editable-row .form-field input,
 .editable-row .form-field select { background: #ffffff; border-color: #fcd34d; }
@@ -445,31 +459,37 @@ tr:hover td { background: #f8fafc; }
     .filter-group { flex-direction: column !important; }
     .filter-group input, .filter-group select { width: 100% !important; }
 
-    /* Table Mobile Optimization */
+    /* ⭐ Table Mobile Optimization */
     .table-wrapper { padding: 12px !important; border-radius: 18px !important; }
-    table { min-width: 650px !important; }
-    th, td { padding: 8px 6px !important; font-size: 0.7rem !important; }
+    table { width: 100% !important; min-width: 100% !important; table-layout: fixed; }
+    th, td { padding: 8px 4px !important; font-size: 0.75rem !important; white-space: normal; word-break: break-word; }
 
-    /* ⭐ ซ่อนคอลัมน์ตารางบนมือถือ (เหลือ ID, จุดติดตั้ง, สถานะ) */
-    table th:nth-child(2), table td:nth-child(2), /* ซ่อน โรงงาน */
-    table th:nth-child(3), table td:nth-child(3), /* ซ่อน โซน */
-    table th:nth-child(5), table td:nth-child(5), /* ซ่อน ประเภท */
-    table th:nth-child(6), table td:nth-child(6), /* ซ่อน ขนาด */
-    table th:nth-child(8), table td:nth-child(8)  /* ซ่อน คอลัมน์ดู */
-    {
+    /* ซ่อนคอลัมน์ 2, 3, 5, 6, 8 */
+    table th:nth-child(2), table td:nth-child(2),
+    table th:nth-child(3), table td:nth-child(3),
+    table th:nth-child(5), table td:nth-child(5),
+    table th:nth-child(6), table td:nth-child(6),
+    table th:nth-child(8), table td:nth-child(8) {
         display: none !important;
     }
 
-    /* ⭐ ตกแต่งลิงก์ ID ให้กดง่ายบนมือถือ */
-    table td:nth-child(1) a {
-        display: block;
-        padding: 4px 0;
-        font-weight: 800;
-        color: #1e40af;
-    }
+    /* กำหนดความกว้าง 3 คอลัมน์ที่เหลือ */
+    table th:nth-child(1), table td:nth-child(1) { width: 25% !important; text-align: left; }
+    table th:nth-child(4), table td:nth-child(4) { width: 50% !important; text-align: left; }
+    table th:nth-child(7), table td:nth-child(7) { width: 25% !important; text-align: center; }
 
+    table td:nth-child(1) a { display: block; padding: 4px 0; font-weight: 800; color: #1e40af; }
+
+    /* ⭐ Modal Mobile Optimization (บังคับ 2 คอลัมน์) */
     .modal-content { padding: 20px !important; width: 95% !important; border-radius: 24px !important; }
-    .form-row { grid-template-columns: 1fr !important; gap: 12px !important; }
+    
+    .form-row, .editable-row { 
+        display: grid !important; 
+        grid-template-columns: repeat(2, 1fr) !important; /* บังคับ 2 คอลัมน์บนมือถือ */
+        gap: 10px !important; 
+    }
+    .form-field label { font-size: 0.7rem !important; }
+    .form-field input, .form-field select { padding: 8px 10px !important; font-size: 0.75rem !important; border-radius: 8px !important; }
 
     .inspection-iframe-wrapper { border-radius: 16px !important; }
     .inspection-iframe-wrapper iframe { height: calc(100vh - 100px) !important; min-height: 600px !important; }
@@ -492,7 +512,6 @@ tr:hover td { background: #f8fafc; }
     button, .action-icon, .tab-btn, .dash-btn, .tank-item-btn, .vt-close, .vt-btn { min-height: 44px; min-width: 44px; }
     .action-icon { padding: 10px !important; }
     .modal-content, .dash-modal-content { max-height: 95vh !important; border-radius: 20px !important; }
-    .modal-content { padding: 20px 16px !important; }
     .reset-btn, .filter-bar .btn-outline { width: 100% !important; justify-content: center !important; }
 }
 
