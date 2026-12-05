@@ -282,15 +282,8 @@ tr:hover td { background: #f8fafc; }
     display: flex; align-items: center; gap: 10px;
 }
 
-/* ⭐ ฟอร์มแบบ 2 คอลัมน์ (แก้ไขแล้ว) */
-.form-row { 
-    display: grid !important; 
-    grid-template-columns: repeat(2, 1fr) !important; 
-    gap: 16px !important; 
-    margin: 20px 0 !important; 
-}
-
-.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 20px 0; }
+.form-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .form-field label { font-size: 0.75rem; font-weight: 600; color: #475569; }
 
 .form-field input,
@@ -298,6 +291,8 @@ tr:hover td { background: #f8fafc; }
     background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 40px;
     padding: 10px 16px; color: #1e293b; font-size: 0.85rem;
     font-family: inherit; transition: all 0.2s;
+    width: 100%; /* บังคับให้เต็มช่อง */
+    box-sizing: border-box;
 }
 .form-field input:focus,
 .form-field select:focus {
@@ -324,14 +319,7 @@ tr:hover td { background: #f8fafc; }
     display: flex; align-items: center; gap: 8px;
 }
 .form-section-title.editable { background: #fef3c7; border-left-color: #f59e0b; color: #92400e; }
-
-/* ⭐ แก้ไข .editable-row ให้เป็น 2 คอลัมน์ */
-.editable-row { 
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 16px !important;
-    background: #fffbeb; padding: 16px; border-radius: 16px; border: 1px dashed #fcd34d; 
-}
+.editable-row { background: #fffbeb; padding: 16px; border-radius: 16px; border: 1px dashed #fcd34d; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .editable-row .form-field label { color: #92400e; }
 .editable-row .form-field input,
 .editable-row .form-field select { background: #ffffff; border-color: #fcd34d; }
@@ -426,7 +414,7 @@ tr:hover td { background: #f8fafc; }
 .image-upload-box .remove-img-btn:hover { background: #b91c1c; transform: scale(1.1); }
 
 /* ============================================================
-   RESPONSIVE
+   RESPONSIVE (MOBILE OPTIMIZATION)
    ============================================================ */
 @media (max-width: 1100px) {
     .vt-body { grid-template-columns: 1fr; }
@@ -480,16 +468,38 @@ tr:hover td { background: #f8fafc; }
 
     table td:nth-child(1) a { display: block; padding: 4px 0; font-weight: 800; color: #1e40af; }
 
-    /* ⭐ Modal Mobile Optimization (บังคับ 2 คอลัมน์) */
-    .modal-content { padding: 20px !important; width: 95% !important; border-radius: 24px !important; }
+    /* ⭐ Modal Mobile Fix (บังคับ 2 คอลัมน์แบบไม่ล้นจอ) */
+    .modal { padding: 10px !important; }
+    .modal-content { 
+        padding: 16px !important; 
+        width: 100% !important; 
+        max-width: 100% !important;
+        border-radius: 20px !important; 
+        box-sizing: border-box !important;
+    }
     
     .form-row, .editable-row { 
         display: grid !important; 
-        grid-template-columns: repeat(2, 1fr) !important; /* บังคับ 2 คอลัมน์บนมือถือ */
-        gap: 10px !important; 
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important; /* ⭐ minmax(0,1fr) ป้องกันการล้น */
+        gap: 8px !important; 
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
-    .form-field label { font-size: 0.7rem !important; }
-    .form-field input, .form-field select { padding: 8px 10px !important; font-size: 0.75rem !important; border-radius: 8px !important; }
+    
+    .form-field {
+        min-width: 0 !important; /* ⭐ ป้องกันการดันกรอบ */
+        width: 100% !important;
+    }
+
+    .form-field label { font-size: 0.65rem !important; }
+    .form-field input, .form-field select { 
+        padding: 8px 8px !important; 
+        font-size: 0.7rem !important; 
+        border-radius: 6px !important; 
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
 
     .inspection-iframe-wrapper { border-radius: 16px !important; }
     .inspection-iframe-wrapper iframe { height: calc(100vh - 100px) !important; min-height: 600px !important; }
