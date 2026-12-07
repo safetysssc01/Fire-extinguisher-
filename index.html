@@ -11,27 +11,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-    <script>
-    // ============================================================
-    // ⭐ เวอร์ชันไฟล์ (กันแคช)
-    //   ช่วงแก้งาน : ใช้ Date.now()  → โหลดใหม่ทุกครั้ง
-    //   ใช้งานจริง  : เปลี่ยนเป็น '3', '4', ... แล้วเพิ่มเลขทุกครั้งที่แก้
-    // ============================================================
-    window.APP_V = Date.now();
-    // window.APP_V = '3';
-
-    // โหลด style.css พร้อมเลขเวอร์ชัน
-    document.write('<link rel="stylesheet" href="style.css?v=' + window.APP_V + '">');
-
-    // ⭐ อ่าน WEB_APP_URL จาก query string (app.html ส่งมา)
-    (function() {
-        const params = new URLSearchParams(window.location.search);
-        const url = params.get('url');
-        if (url) {
-            window.CYBERFIRE_WEB_APP_URL = decodeURIComponent(url);
-            console.log('📥 รับ WEB_APP_URL จาก app.html');
-        }
-    })();
+   <script>
+        // ⭐ อ่าน WEB_APP_URL จาก query string (app.html ส่งมา)
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const url = params.get('url');
+            if (url) {
+                window.CYBERFIRE_WEB_APP_URL = decodeURIComponent(url);
+                console.log('📥 รับ WEB_APP_URL จาก app.html');
+            }
+        })();
     </script>
 </head>
 <body>
