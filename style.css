@@ -9,7 +9,7 @@ body {
     padding: 24px 20px;
     color: #1e293b;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .main-container { max-width: 1440px; margin: 0 auto; width: 100%; }
@@ -62,7 +62,7 @@ body {
 }
 
 /* ============================================================
-   DASHBOARD
+   DASHBOARD HEADER
    ============================================================ */
 .dashboard-header {
     display: flex;
@@ -125,7 +125,12 @@ body {
 /* ============================================================
    STATS
    ============================================================ */
-.stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 28px; }
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
 .stats-row.stats-row-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .stat-card {
@@ -247,19 +252,6 @@ tr:hover td { background: #f8fafc; }
 .action-icon.viewBtn:hover { color: #0891b2; transform: scale(1.15); }
 .action-icon.updateBtn { color: #f59e0b; }
 .action-icon.updateBtn:hover { color: #d97706; transform: scale(1.15); }
-
-/* ============================================================
-   INSPECTION IFRAME
-   ============================================================ */
-.inspection-iframe-wrapper {
-    width: 100%; background: #ffffff; border-radius: 32px;
-    overflow: hidden; box-shadow: 0 4px 20px rgba(30, 58, 95, 0.08);
-    border: 1px solid #e2e8f0;
-}
-.inspection-iframe-wrapper iframe {
-    width: 100%; height: calc(100vh - 140px);
-    min-height: 800px; border: none; display: block; background: #e8f1f8;
-}
 
 /* ============================================================
    MODAL
@@ -393,16 +385,13 @@ tr:hover td { background: #f8fafc; }
 .vt-btn-secondary:hover { background: #94a3b8; }
 
 /* ============================================================
-   IMAGE FULLSCREEN
+   IMAGE FULLSCREEN & UPLOAD
    ============================================================ */
 .image-fullscreen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.95); display: none; align-items: center; justify-content: center; z-index: 2000; cursor: zoom-out; padding: 20px; }
 .image-fullscreen.active { display: flex; }
 .image-fullscreen img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 .image-fullscreen .close-btn { position: absolute; top: 20px; right: 20px; background: #dc2626; color: white; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-/* ============================================================
-   IMAGE UPLOAD BOX
-   ============================================================ */
 .image-upload-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #f8fafc; border: 2px dashed #93c5fd; border-radius: 20px; padding: 20px; cursor: pointer; transition: all 0.2s; min-height: 140px; text-align: center; position: relative; overflow: hidden; }
 .image-upload-box:hover { background: #eff6ff; border-color: #3b82f6; }
 .image-upload-box i { font-size: 2rem; color: #3b82f6; }
@@ -414,7 +403,75 @@ tr:hover td { background: #f8fafc; }
 .image-upload-box .remove-img-btn:hover { background: #b91c1c; transform: scale(1.1); }
 
 /* ============================================================
-   RESPONSIVE (MOBILE OPTIMIZATION)
+   TANK CARD LIST
+   ============================================================ */
+.card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px;
+}
+
+.tank-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 6px solid #10b981;
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(30, 58, 95, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.tank-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(30, 58, 95, 0.14);
+}
+.tank-card.status-active  { border-left-color: #10b981; }
+.tank-card.status-warning { border-left-color: #f59e0b; background: #fffbeb; }
+.tank-card.status-expired { border-left-color: #dc2626; background: #fef2f2; }
+
+.tank-info { flex: 1; min-width: 0; }
+
+.tank-id {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1e40af;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.tank-type {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 60px;
+}
+
+.tank-location {
+    font-size: 0.82rem;
+    color: #64748b;
+    line-height: 1.5;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
+.tank-location i { color: #3b82f6; margin-top: 3px; }
+
+.tank-action {
+    color: #93c5fd;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+.tank-card:hover .tank-action { color: #3b82f6; }
+
+/* ============================================================
+   RESPONSIVE (MOBILE MODERN)
    ============================================================ */
 @media (max-width: 1100px) {
     .vt-body { grid-template-columns: 1fr; }
@@ -431,10 +488,24 @@ tr:hover td { background: #f8fafc; }
     .tabs { width: 100%; justify-content: center; gap: 8px; padding: 6px 10px; }
     .tab-btn { padding: 8px 14px; font-size: 0.8rem; gap: 6px; }
 
-    .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-    .stats-row.stats-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .stat-card { padding: 14px 10px !important; border-radius: 18px !important; }
-    .stat-icon { font-size: 1.6rem !important; }
+    /* Stats Scroll มือถือ */
+    .stats-row {
+        display: flex !important;
+        overflow-x: auto;
+        gap: 12px !important;
+        padding-bottom: 8px;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+    .stats-row::-webkit-scrollbar { display: none; }
+
+    .stat-card {
+        flex: 0 0 130px;
+        padding: 12px 8px !important;
+        border-radius: 16px !important;
+        scroll-snap-align: start;
+    }
+    .stat-icon { font-size: 1.5rem !important; margin-bottom: 4px; }
     .stat-value { font-size: 1.3rem !important; }
     .stat-label { font-size: 0.6rem !important; }
 
@@ -447,12 +518,23 @@ tr:hover td { background: #f8fafc; }
     .filter-group { flex-direction: column !important; }
     .filter-group input, .filter-group select { width: 100% !important; }
 
-    /* ⭐ Table Mobile Optimization */
-    .table-wrapper { padding: 12px !important; border-radius: 18px !important; }
-    table { width: 100% !important; min-width: 100% !important; table-layout: fixed; }
-    th, td { padding: 8px 4px !important; font-size: 0.75rem !important; white-space: normal; word-break: break-word; }
+    /* Charts */
+    canvas { max-height: 200px; }
 
-    /* ซ่อนคอลัมน์ 2, 3, 5, 6, 8 */
+    /* Table Mobile */
+    .table-wrapper { padding: 12px !important; border-radius: 18px !important; }
+    table {
+        width: 100% !important;
+        min-width: 100% !important;
+        table-layout: auto;
+    }
+    th, td {
+        padding: 8px 4px !important;
+        font-size: 0.75rem !important;
+        white-space: normal;
+        word-break: break-word;
+    }
+
     table th:nth-child(2), table td:nth-child(2),
     table th:nth-child(3), table td:nth-child(3),
     table th:nth-child(5), table td:nth-child(5),
@@ -461,53 +543,95 @@ tr:hover td { background: #f8fafc; }
         display: none !important;
     }
 
-    /* กำหนดความกว้าง 3 คอลัมน์ที่เหลือ */
     table th:nth-child(1), table td:nth-child(1) { width: 25% !important; text-align: left; }
     table th:nth-child(4), table td:nth-child(4) { width: 50% !important; text-align: left; }
     table th:nth-child(7), table td:nth-child(7) { width: 25% !important; text-align: center; }
-
     table td:nth-child(1) a { display: block; padding: 4px 0; font-weight: 800; color: #1e40af; }
 
-    /* ⭐ Modal Mobile Fix (บังคับ 1 คอลัมน์แบบไม่ล้นจอ) */
-    .modal { padding: 10px !important; }
-    .modal-content { 
-        padding: 16px !important; 
-        width: 100% !important; 
+    /* Modal Bottom Sheet */
+    .modal { align-items: flex-end !important; padding: 0 !important; }
+    .modal-content {
+        border-radius: 24px 24px 0 0 !important;
+        max-height: 92vh !important;
+        width: 100% !important;
         max-width: 100% !important;
-        border-radius: 20px !important; 
-        box-sizing: border-box !important;
+        padding: 24px 20px 0 20px !important;
+        margin: 0 !important;
+        display: flex;
+        flex-direction: column;
     }
-    
-    /* ⭐ เปลี่ยนจาก 2 คอลัมน์ เป็น 1 คอลัมน์ */
-    .form-row, .editable-row { 
-        display: grid !important; 
-        grid-template-columns: 1fr !important; /* 1 คอลัมน์ */
-        gap: 12px !important; 
+    .modal-content h3 { font-size: 1.1rem !important; justify-content: center; margin-bottom: 16px; }
+
+    /* Form 1 Column */
+    .form-row, .editable-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        margin: 0 0 20px 0 !important;
+        padding: 16px !important;
         width: 100% !important;
         box-sizing: border-box !important;
     }
-    
-    .form-field {
-        min-width: 0 !important;
-        width: 100% !important;
+    .editable-row {
+        background: #fffbeb !important;
+        border: 1.5px dashed #fcd34d !important;
+        border-radius: 16px !important;
     }
 
-    .form-field label { font-size: 0.7rem !important; }
-    .form-field input, .form-field select { 
-        padding: 8px 10px !important; 
-        font-size: 0.8rem !important; 
-        border-radius: 8px !important; 
+    .form-field { width: 100% !important; min-width: 0 !important; }
+    .form-field label { font-size: 0.8rem !important; font-weight: 700 !important; color: #1e40af !important; margin-bottom: 4px !important; white-space: normal !important; }
+    .form-field input, .form-field select {
         width: 100% !important;
-        min-width: 0 !important;
         box-sizing: border-box !important;
+        padding: 12px 16px !important;
+        font-size: 0.9rem !important;
+        border-radius: 12px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        background: #f8fafc !important;
     }
 
-    .inspection-iframe-wrapper { border-radius: 16px !important; }
-    .inspection-iframe-wrapper iframe { height: calc(100vh - 100px) !important; min-height: 600px !important; }
+    .form-section-title {
+        font-size: 0.9rem !important;
+        padding: 12px 16px !important;
+        border-radius: 12px !important;
+        margin: 10px 0 16px 0 !important;
+    }
 
+    /* Sticky Footer Modal */
+    .modal-buttons {
+        position: sticky;
+        bottom: 0;
+        background: #ffffff;
+        padding: 16px 0 !important;
+        margin-top: auto !important;
+        display: flex !important;
+        gap: 10px !important;
+        width: 100% !important;
+        box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+        border-top: 1px solid #f1f5f9;
+    }
+    .modal-buttons button {
+        flex: 1 !important;
+        padding: 14px 0 !important;
+        font-size: 0.95rem !important;
+        border-radius: 12px !important;
+        justify-content: center !important;
+    }
+
+    /* View Tank Mobile */
     .view-tank-container { padding: 14px !important; max-width: 100% !important; }
-    .vt-header { grid-template-columns: minmax(0, 1fr) 40px !important; gap: 10px !important; }
-    .vt-brand { grid-column: 1 / -1; padding: 6px !important; font-size: 0.5rem !important; }
+    .vt-header {
+        grid-template-columns: minmax(0, 1fr) 40px !important;
+        gap: 10px !important;
+    }
+    .vt-brand {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding: 6px !important;
+        font-size: 0.5rem !important;
+    }
+    .vt-header-center { grid-column: 1; grid-row: 1; }
+    .vt-close { grid-column: 2; grid-row: 1; }
     .vt-title { font-size: 1.1rem !important; padding: 8px 14px !important; }
     .vt-id-row label { font-size: 1.3rem !important; }
     .vt-id-value { font-size: 1rem !important; padding: 5px 14px !important; min-width: 110px !important; }
@@ -518,10 +642,23 @@ tr:hover td { background: #f8fafc; }
     .vt-footer { flex-direction: column !important; }
     .vt-btn { width: 100% !important; justify-content: center !important; }
 
-    /* Touch target & iOS Zoom */
-    button, .action-icon, .tab-btn, .dash-btn, .tank-item-btn, .vt-close, .vt-btn { min-height: 44px; min-width: 44px; }
-    .action-icon { padding: 10px !important; }
-    .modal-content, .dash-modal-content { max-height: 95vh !important; border-radius: 20px !important; }
+    /* Touch targets — เฉพาะปุ่มที่ต้องการ */
+    .tab-btn,
+    .dash-btn,
+    .tank-item-btn,
+    .vt-btn,
+    .reset-btn {
+        min-height: 44px;
+    }
+    .vt-close {
+        min-width: 34px;
+        min-height: 34px;
+    }
+    .action-icon {
+        padding: 8px !important;
+        min-width: 36px;
+        min-height: 36px;
+    }
     .reset-btn, .filter-bar .btn-outline { width: 100% !important; justify-content: center !important; }
 }
 
@@ -546,6 +683,148 @@ tr:hover td { background: #f8fafc; }
     .vt-photo { width: 100px !important; height: 120px !important; font-size: 2rem !important; border-radius: 50px 50px 8px 8px !important; }
     .vt-inspector-label { font-size: 0.95rem !important; }
     .vt-inspector-value { font-size: 0.72rem !important; padding: 6px !important; }
+
+    /* Card list */
+    .card-list { grid-template-columns: 1fr; gap: 10px; }
+    .tank-card { padding: 14px; border-radius: 14px; }
+}
+
+/* ============================================================
+   SMALL PHONE (≈5 นิ้ว / กว้าง ≤ 400px)
+   ============================================================ */
+@media (max-width: 400px) {
+    body { padding: 8px 6px !important; font-size: 13px; }
+
+    /* Header */
+    .dashboard-header { gap: 8px !important; margin-bottom: 14px; }
+    .title-section h1,
+    .title-section h2 { font-size: 1rem !important; line-height: 1.3; text-align: center; }
+    .action-buttons { gap: 6px !important; }
+    .action-buttons button,
+    .btn-primary, .btn-outline {
+        padding: 6px 10px !important;
+        font-size: 0.68rem !important;
+        gap: 5px !important;
+        min-height: 36px !important;
+    }
+
+    /* Stats */
+    .stats-row { gap: 8px !important; margin-bottom: 14px; }
+    .stat-card { flex: 0 0 96px !important; padding: 8px 4px !important; border-radius: 12px !important; }
+    .stat-icon  { font-size: 1.1rem !important; margin-bottom: 2px; }
+    .stat-value { font-size: 1rem !important; margin-top: 2px; }
+    .stat-label { font-size: 0.5rem !important; letter-spacing: 0; }
+
+    /* Charts */
+    .charts-row { gap: 10px; margin-bottom: 14px; }
+    .chart-card { padding: 12px; border-radius: 16px; }
+    .chart-title { font-size: 0.8rem; margin-bottom: 8px; }
+    canvas { max-height: 150px !important; }
+
+    /* Filter */
+    .filter-bar { padding: 10px !important; gap: 8px !important; border-radius: 16px !important; }
+    .filter-group { gap: 6px !important; }
+    .filter-group input,
+    .filter-group select {
+        padding: 8px 12px !important;
+        font-size: 0.78rem !important;
+        min-width: 0;
+        border-radius: 10px;
+    }
+    .reset-btn, .filter-bar .btn-outline {
+        padding: 6px 12px !important;
+        font-size: 0.72rem !important;
+        min-height: 36px !important;
+    }
+
+    /* Card list */
+    .table-header h3 { font-size: 0.85rem; }
+    .record-count { font-size: 0.7rem; }
+    .card-list { gap: 8px; }
+    .tank-card { padding: 10px 12px; border-radius: 12px; border-left-width: 4px; }
+    .tank-id { font-size: 0.85rem; gap: 5px; margin-bottom: 3px; }
+    .tank-type { font-size: 0.6rem; padding: 2px 7px; }
+    .tank-location { font-size: 0.7rem; line-height: 1.4; }
+    .tank-action { font-size: 0.85rem; }
+    .expire-badge { font-size: 0.55rem; padding: 1px 5px; margin-left: 2px; }
+
+    /* Modal (Add / Edit) */
+    .modal-content {
+        padding: 16px 12px 0 12px !important;
+        border-radius: 18px 18px 0 0 !important;
+        max-height: 94vh !important;
+    }
+    .modal-content h3 { font-size: 0.95rem !important; margin-bottom: 10px !important; }
+
+    .form-section-title {
+        font-size: 0.75rem !important;
+        padding: 8px 10px !important;
+        margin: 6px 0 10px 0 !important;
+        border-radius: 8px !important;
+    }
+    .form-row, .editable-row {
+        gap: 10px !important;
+        padding: 10px !important;
+        margin-bottom: 12px !important;
+    }
+    .form-field label { font-size: 0.7rem !important; margin-bottom: 2px !important; }
+    .form-field input,
+    .form-field select {
+        padding: 8px 10px !important;
+        font-size: 0.8rem !important;
+        border-radius: 8px !important;
+        min-height: 36px;
+    }
+    .image-upload-box { min-height: 90px; padding: 10px; border-radius: 12px; }
+    .image-upload-box i { font-size: 1.4rem; }
+    .image-upload-box span { font-size: 0.75rem; }
+    .image-upload-box small { font-size: 0.6rem; }
+    .image-upload-box img { max-height: 120px; }
+
+    .modal-buttons { padding: 10px 0 !important; gap: 8px !important; }
+    .modal-buttons button {
+        padding: 9px 0 !important;
+        font-size: 0.8rem !important;
+        border-radius: 8px !important;
+        min-height: 38px !important;
+    }
+
+    /* View Tank */
+    .view-tank-container { padding: 8px !important; margin: 6px auto; border-width: 1px; }
+    .vt-header { gap: 6px !important; margin-bottom: 10px; padding-bottom: 8px; }
+    .vt-title { font-size: 0.8rem !important; padding: 5px 8px !important; margin-bottom: 6px; }
+    .vt-id-row label { font-size: 0.95rem !important; min-width: 0; }
+    .vt-id-value { font-size: 0.8rem !important; padding: 3px 8px !important; min-width: 70px !important; }
+    .vt-close { width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; }
+
+    .vt-section { padding: 8px !important; margin-bottom: 8px; }
+    .vt-section-title { font-size: 0.72rem !important; padding: 4px 8px !important; margin-bottom: 6px; }
+    .vt-section-title-dark { font-size: 0.95rem; }
+    .vt-note { font-size: 0.65rem; line-height: 1.4; }
+
+    .vt-info-row { gap: 6px; margin-bottom: 3px; }
+    .vt-label { font-size: 0.65rem !important; }
+    .vt-value { font-size: 0.62rem !important; padding: 4px 5px !important; min-height: 24px; }
+
+    .vt-table th { font-size: 0.5rem !important; }
+    .vt-table td { font-size: 0.5rem !important; height: 18px !important; }
+
+    .vt-check-row { gap: 6px; }
+    .vt-check-row > span:first-child { font-size: 0.64rem; }
+    .vt-check-value { font-size: 0.64rem; padding: 3px 5px; min-height: 22px; }
+
+    .vt-photo { width: 90px !important; height: 108px !important; border-width: 2px; }
+    .vt-inspector-row { padding: 6px 8px; gap: 6px; }
+    .vt-inspector-label { font-size: 0.8rem !important; }
+    .vt-inspector-value { font-size: 0.68rem !important; padding: 4px !important; min-height: 28px; }
+
+    .vt-footer { gap: 6px; margin-top: 8px; padding-top: 8px; }
+    .vt-btn { padding: 8px 10px !important; font-size: 0.75rem !important; min-height: 38px !important; }
+
+    /* Login */
+    #loginOverlay > div { padding: 22px 16px !important; max-width: 320px !important; }
+    #loginOverlay h2 { font-size: 1.2rem; }
+    #loginOverlay input, #loginOverlay button { font-size: 0.9rem !important; padding: 10px !important; }
 }
 
 /* ============================================================
@@ -553,12 +832,32 @@ tr:hover td { background: #f8fafc; }
    ============================================================ */
 @media print {
     body { background: white !important; padding: 0 !important; }
-    .tabs, .vt-close, .vt-footer, .btn-outline, .btn-primary, .action-bar, .warning-glass { display: none !important; }
-    .view-tank-container { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 15mm !important; width: 210mm !important; max-width: 210mm !important; page-break-inside: avoid; }
+    .tabs,
+    .vt-close,
+    .vt-footer,
+    .btn-outline,
+    .btn-primary,
+    .action-bar,
+    .warning-glass,
+    .stats-row,
+    .charts-row,
+    .filter-bar,
+    .card-list,
+    .dashboard-header,
+    .table-wrapper { display: none !important; }
+    .view-tank-container {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 15mm !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        page-break-inside: avoid;
+    }
     .tab-pane:not(.active-pane) { display: none !important; }
 }
 
-/* Safe area สำหรับ iPhone notch */
+/* Safe area */
 @supports (padding: max(0px)) {
     body {
         padding-left: max(20px, env(safe-area-inset-left));
