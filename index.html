@@ -10,17 +10,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-   <script>
-        // ⭐ อ่าน WEB_APP_URL จาก query string (app.html ส่งมา)
-        (function() {
-            const params = new URLSearchParams(window.location.search);
-            const url = params.get('url');
-            if (url) {
-                window.CYBERFIRE_WEB_APP_URL = decodeURIComponent(url);
-                console.log('📥 รับ WEB_APP_URL จาก app.html');
-            }
-        })();
+    <link rel="stylesheet" href="style.css">
+    <script>
+    // ⭐ อ่าน WEB_APP_URL จาก query string (app.html ส่งมา)
+    (function() {
+        const params = new URLSearchParams(window.location.search);
+        const url = params.get('url');
+        if (url) {
+            window.CYBERFIRE_WEB_APP_URL = decodeURIComponent(url);
+            console.log('📥 รับ WEB_APP_URL จาก app.html');
+        }
+    })();
     </script>
 </head>
 <body>
@@ -435,7 +435,7 @@
                     </select>
                 </div>
 
-                <!-- ⭐ ช่องอัปโหลดรูปภาพ (กว้างเต็ม 2 คอลัมน์) -->
+                <!-- ⭐ เพิ่มช่องอัปโหลดรูปภาพตรงนี้ (กว้างเต็ม 2 คอลัมน์) -->
                 <div class="form-field" style="grid-column: span 2;">
                     <label>📸 รูปภาพถัง (อัปเดตตำแหน่งล่าสุด)</label>
                     <input type="file" id="editImageFile" accept="image/*" style="display:none;">
@@ -469,10 +469,8 @@
     <img id="fullscreenImg" src="" alt="Tank">
 </div>
 
-<!-- ⭐ สคริปต์หลักของโปรเจกต์ (script.js) พร้อมเลขเวอร์ชัน -->
-<script>
-    document.write('<script src="script.js?v=' + window.APP_V + '"><\/script>');
-</script>
+<!-- ⭐ สคริปต์หลักของโปรเจกต์ ( script.js ) -->
+<script src="script.js"></script>
 
 </body>
 </html>
